@@ -2,13 +2,19 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
+    inputs:
+      build_type:
+        description: 'Build type (debug or release)'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,10 +31,23 @@ jobs:
           gradle-version: '8.5'
 
       - name: Build Debug APK
+        if: github.event.inputs.build_type != 'release'
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK Artifact
+      - name: Upload Debug APK
+        if: github.event.inputs.build_type != 'release'
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Build Release APK (Optimized)
+        if: github.event.inputs.build_type == 'release'
+        run: gradle assembleRelease --no-daemon
+
+      - name: Upload Release APK
+        if: github.event.inputs.build_type == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/apk/release/*.apk
