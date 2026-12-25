@@ -1,3 +1,4 @@
+<!-- app/src/main/res/values/strings.xml -->
 <resources>
-    <string name="app_name">abcMyApp</string>
+    <string name="app_name">com.prince.studio.abc</string>
 </resources>
